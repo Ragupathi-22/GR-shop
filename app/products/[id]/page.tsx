@@ -7,11 +7,53 @@ import { ShoppingCartIcon, HeartIcon, TruckIcon, ShieldCheckIcon, StarIcon } fro
 import { wooCommerceAPI, Product } from "@/services/api";
 import { useCart } from "@/context/CartContext";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
-import SEOHead from "@/components/SEOHead";
+import { Metadata } from "next";
 
 interface ProductDetailPageProps {
   params: Promise<{ id: string }>;
 }
+
+// interface Params {
+//   id: string;
+// }
+
+// // Dynamically generate metadata for SEO
+// export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+//   const product: Product | null = await wooCommerceAPI.getProduct(Number(params.id));
+
+//   if (!product) {
+//     return {
+//       title: "Product Not Found | GR Shop",
+//       description: "The requested product could not be found.",
+//     };
+//   }
+
+//   const description =
+//     product.short_description?.replace(/(<([^>]+)>)/gi, "") ||
+//     product.description?.replace(/(<([^>]+)>)/gi, "") ||
+//     "Shop the latest products at great prices.";
+
+//   return {
+//     title: `${product.name} | GR Shop`,
+//     description,
+//     keywords: [product.name, product.categories?.[0]?.name || "", `buy ${product.name}`],
+//     openGraph: {
+//       title: product.name,
+//       description,
+//       url: `https://gr-shop-2.vercel.app/products/${product.id}`,
+//       type: "website",
+//       images: product.images?.map((img) => img.src) || [],
+//     },
+//     twitter: {
+//       card: "summary_large_image",
+//       title: product.name,
+//       description,
+//       // image: product.images?.[0]?.src, // add if you want
+//     },
+//   };
+// }
+
+
 
 const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ params }) => {
   const { id } = use(params);
@@ -112,44 +154,6 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ params }) => {
 
   return (
     <div className="bg-gray-50 min-h-screen">
-
-
-      {product && (
-        <SEOHead
-          title={`${product.name} | My Shop`}
-          description={product.short_description || "Shop the latest products at great prices."}
-          image={product.images?.[0]?.src}
-          url={`https://gr-shop-2.vercel.app/products/${product.id}`}
-          keywords={`${product.name}, ${product.categories?.[0]?.name}, buy ${product.name}`}
-          type="product"
-          schema={{
-            "@context": "https://schema.org/",
-            "@type": "Product",
-            name: product.name,
-            image: product.images?.map((img) => img.src),
-            description: product.short_description || product.description,
-            sku: `sku-${product.id}`,
-            brand: {
-              "@type": "Brand",
-              name: product.categories?.[0]?.name || "My Shop",
-            },
-            offers: {
-              "@type": "Offer",
-              url: `https://gr-shop-2.vercel.app/products/${product.id}`,
-              priceCurrency: "USD",
-              price: product.sale_price || product.regular_price,
-              availability: "https://schema.org/InStock",
-              itemCondition: "https://schema.org/NewCondition",
-            },
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.5",
-              reviewCount: "42",
-            },
-          }}
-        />
-      )}
-
       <div className="container mx-auto px-4 py-8">
         {/* Breadcrumbs */}
         <nav className="mb-6 text-sm">
@@ -256,8 +260,8 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ params }) => {
                         key={option}
                         onClick={() => handleAttributeChange(attribute.name, option)}
                         className={`px-3 py-1 border rounded-md text-sm ${selectedAttributes[attribute.name.toLowerCase()] === option
-                          ? "border-blue-600 bg-blue-50 text-blue-600"
-                          : "border-gray-300 text-gray-700 hover:border-gray-400"
+                            ? "border-blue-600 bg-blue-50 text-blue-600"
+                            : "border-gray-300 text-gray-700 hover:border-gray-400"
                           }`}
                       >
                         {option}

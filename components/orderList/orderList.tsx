@@ -13,8 +13,10 @@ type Order = {
   date_created: string;
   status: string;
   total: string;
-  line_items: OrderItem[] | any; // API might return unexpected type
+  line_items: OrderItem[] | any;
+  order_key: string;
 };
+
 
 const OrdersList: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -44,10 +46,14 @@ const OrdersList: React.FC = () => {
     fetchOrders();
   }, [user]);
 
+
+  function getInvoiceUrl(orderId: number, order_key: any) {
+
+    return `${process.env.NEXT_PUBLIC_WP_URL}/wcpdf/invoice/${orderId}/${order_key}/pdf?my-account=true`;
+  }
+
   if (loading)
-    return (
-      <p className="text-center py-4 text-gray-600">Loading orders...</p>
-    );
+    return <p className="text-center py-4 text-gray-600">Loading orders...</p>;
   if (orders.length === 0)
     return <p className="text-center py-4 text-gray-600">No orders found.</p>;
 
@@ -86,6 +92,17 @@ const OrdersList: React.FC = () => {
                 )
               )}
             </ul>
+          </div>
+
+          {/* Invoice Download Button */}
+          <div className="mt-4">
+            <a
+              href={getInvoiceUrl(order.id, order.order_key)}
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:text-blue-800 font-medium underline"
+            >
+              Download Invoice
+            </a>
           </div>
         </div>
       ))}
